@@ -530,3 +530,10 @@ body{background:radial-gradient(1100px 520px at 15% -180px,#e0e7ff 0,transparent
   .hero .facts{display:grid;grid-template-columns:1fr 1fr}
 }
 .hero>*{z-index:1}.hero::after,.hero::before{z-index:0}
+
+/* amaliy: blok-sxema to‘liq kenglikda, konsol pastda */
+.work{grid-template-columns:1fr}
+.side{position:static;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+.side>.cheat{grid-column:1/-1}
+.screen{min-height:200px}
+@media (max-width:860px){.side{grid-template-columns:1fr}}
