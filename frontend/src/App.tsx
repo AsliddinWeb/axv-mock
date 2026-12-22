@@ -77,6 +77,10 @@ function Home({ onStart, toast }: { onStart: (a: Attempt) => void; toast: (m: st
       .catch(() => saved.clear());
   }, []);
 
+  const pick = (m: "practice" | "exam") => {
+    setMode(m);
+    setTimeout(() => document.getElementById("startf")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  };
   const [rules, setRules] = useState(false);
   const [agree, setAgree] = useState(false);
   const start = async (e?: Event) => {
@@ -118,56 +122,88 @@ function Home({ onStart, toast }: { onStart: (a: Attempt) => void; toast: (m: st
         </div>
       )}
       <section class="hero">
-        <div>
-          <div class="kick">8-sinf · Informatika · yakuniy imtihon</div>
+        <div class="hero-txt">
+          <div class="hbadge"><span class="dot" /> 8-sinf · Informatika · yakuniy imtihon</div>
           <h1>Imtihonni <span>oldindan</span> topshirib ko‘ring</h1>
           <p class="sub">Haqiqiy imtihon tuzilishi: 25 ta nazariy savol va Flowgorithm’da 5 ta amaliy topshiriq. Natijaga qarab
             nimani takrorlash kerakligini aytib beramiz.</p>
+          <div class="hcta">
+            <button class="btn big light" onClick={() => pick("practice")}><Icon n="eye" s={18} /> Mashqdan boshlash</button>
+            <button class="btn big glass" onClick={() => pick("exam")}><Icon n="clock" s={18} /> Imtihon rejimi</button>
+          </div>
           <div class="facts">
-            <div class="fact"><b class="mono">25 × 3</b><span>nazariy savol</span></div>
-            <div class="fact"><b class="mono">5 × 5</b><span>amaliy topshiriq</span></div>
-            <div class="fact yl"><b class="mono">{cfg?.pass_mark ?? 50}</b><span>o‘tish bali / 100</span></div>
+            <div class="fact"><b class="mono">{cfg?.questions ?? 498}</b><span>savollar bazasi</span></div>
+            <div class="fact"><b class="mono">25 + 5</b><span>savol + amaliy</span></div>
+            <div class="fact"><b class="mono">{cfg?.exam_minutes ?? 90}</b><span>daqiqa</span></div>
+            <div class="fact yl"><b class="mono">{cfg?.pass_mark ?? 50}</b><span>o‘tish bali</span></div>
           </div>
         </div>
-        <div class="art" aria-hidden="true"><HeroArt /></div>
+        <div class="art" aria-hidden="true">
+          <div class="artc"><HeroArt /></div>
+          <div class="float f1"><Icon n="check" s={16} w={3} /> Amaliy: <b>5/5</b></div>
+          <div class="float f2"><Icon n="target" s={16} /> Natija: <b>86</b> · A’lo</div>
+        </div>
       </section>
 
       {resume && (
         <div class="resume nb">
-          <Icon n="refresh" s={22} />
+          <div class="ricon"><Icon n="refresh" s={22} /></div>
           <div><b>Tugallanmagan test bor</b><small>{resume.full_name} · {resume.mode === "exam" ? "Imtihon" : "Mashq"} · {resume.answers.filter((x) => x !== null).length}/25 javob</small></div>
           <span class="sp" />
           <button class="btn" onClick={() => onStart(resume)}>Davom ettirish <Icon n="arrowR" s={16} /></button>
         </div>
       )}
 
-      <h2 class="mh">Rejimni tanlang</h2>
+      <section class="steps">
+        {[
+          ["list", "Rejimni tanlang", "Mashqda xatolarni darhol ko‘rasiz, imtihonda esa haqiqiy sharoitda ishlaysiz."],
+          ["flow", "Savol va amaliy", "25 ta test savoli va Flowgorithm blok-sxemasida 5 ta dastur tuzasiz."],
+          ["sparkle", "Natija va tavsiya", "Ball, baho, zaif mavzular va har bir xatoning izohini olasiz."],
+        ].map(([ic, t, d], i) => (
+          <div class="step">
+            <div class="snum">{i + 1}</div>
+            <div class="sico"><Icon n={ic} s={22} /></div>
+            <b>{t}</b>
+            <p>{d}</p>
+          </div>
+        ))}
+      </section>
+
+      <div class="shead" id="modes">
+        <h2 class="mh">Rejimni tanlang</h2>
+        <p class="mu">Ikkala rejimda ham savollar har safar yangidan tanlanadi.</p>
+      </div>
       <div class="modes">
-        <button class={"modec nb mint" + (mode === "practice" ? " on" : "")} onClick={() => setMode("practice")} aria-pressed={mode === "practice"}>
-          <div class="mi"><Icon n="eye" s={30} /></div>
+        <button class={"modec nb mint" + (mode === "practice" ? " on" : "")} onClick={() => pick("practice")} aria-pressed={mode === "practice"}>
+          <div class="mhd"><div class="mi"><Icon n="eye" s={28} /></div><span class="tagp g">Boshlash uchun</span></div>
           <h3>Mashq rejimi</h3>
+          <p class="md">O‘rganish uchun: har qadamda yordam va izoh.</p>
           <ul>
             <li><Icon n="check" s={15} w={3} /> Har javobdan keyin to‘g‘ri yoki xato ekanini darhol ko‘rasiz</li>
             <li><Icon n="check" s={15} w={3} /> Xatoning izohi chiqadi</li>
             <li><Icon n="check" s={15} w={3} /> Amaliyda «Tekshirish» tugmasi — ball va maslahat</li>
             <li><Icon n="check" s={15} w={3} /> Vaqt cheklanmagan</li>
           </ul>
+          <div class="mfoot">{mode === "practice" ? "Tanlandi" : "Tanlash"} <Icon n="arrowR" s={16} /></div>
         </button>
-        <button class={"modec nb pink" + (mode === "exam" ? " on" : "")} onClick={() => setMode("exam")} aria-pressed={mode === "exam"}>
-          <div class="mi"><Icon n="clock" s={30} /></div>
+        <button class={"modec nb pink" + (mode === "exam" ? " on" : "")} onClick={() => pick("exam")} aria-pressed={mode === "exam"}>
+          <div class="mhd"><div class="mi"><Icon n="clock" s={28} /></div><span class="tagp">Haqiqiy sharoit</span></div>
           <h3>Imtihon rejimi</h3>
+          <p class="md">O‘zingizni sinash uchun: xuddi imtihondagidek.</p>
           <ul>
             <li><Icon n="check" s={15} w={3} /> Haqiqiy imtihondek: {cfg?.exam_minutes ?? 90} daqiqa vaqt</li>
             <li><Icon n="check" s={15} w={3} /> To‘g‘ri-noto‘g‘ri oxirida ko‘rsatiladi</li>
             <li><Icon n="check" s={15} w={3} /> Boshqa oynaga o‘tish nazorat qilinadi</li>
             <li><Icon n="check" s={15} w={3} /> Bahoni (2–5) va tavsiyalarni olasiz</li>
           </ul>
+          <div class="mfoot">{mode === "exam" ? "Tanlandi" : "Tanlash"} <Icon n="arrowR" s={16} /></div>
         </button>
       </div>
 
       {mode && (
-        <form class="startf nb" onSubmit={start}>
-          <div class="kick">{mode === "exam" ? "Imtihon rejimi" : "Mashq rejimi"} · ma’lumotlaringiz</div>
+        <form class="startf nb" id="startf" onSubmit={start}>
+          <div class="fhead"><div class={"fico " + mode}><Icon n={mode === "exam" ? "clock" : "eye"} s={22} /></div>
+            <div><b>{mode === "exam" ? "Imtihon rejimi" : "Mashq rejimi"}</b><small>Guruhingizni tanlang va ismingizni yozing</small></div></div>
           <label class="fl"><span>Guruh</span></label>
           <div class="chips" role="radiogroup">
             {(cfg?.groups || []).map((g) => (
@@ -410,7 +446,11 @@ function Question({ at, i, onAnswer }: { at: Attempt; i: number; onAnswer: (i: n
   }, [i, chosen]);
   return (
     <div class="qcard nb">
-      <div class="kick">Savol {i + 1} · <span class={"lv " + q.level}>{LEVEL[q.level]}</span> · {q.topic}</div>
+      <div class="qhead">
+        <span class="qnum mono">{String(i + 1).padStart(2, "0")}<small>/25</small></span>
+        <span class={"lv " + q.level}>{LEVEL[q.level]}</span>
+        <span class="qtopic">{q.topic}</span>
+      </div>
       <h3 class="qt">{q.q}</h3>
       <div class="opts">
         {q.o.map((o, k) => {

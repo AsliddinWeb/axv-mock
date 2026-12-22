@@ -44,7 +44,7 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
       )}
       <div class="rgrid">
         <div class="nb stat">
-          <div class="kick">Nazariy qism</div>
+          <div class="shd"><div class="sico b"><Icon n="book" s={20} /></div><div class="kick">Nazariy qism</div></div>
           <b class="mono big">{fmt(res.theory.score)}<small>/75</small></b>
           <small class="mu">{res.theory.correct} ta to‘g‘ri / {res.theory.count}</small>
           <div class="lvls">
@@ -58,7 +58,7 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
           </div>
         </div>
         <div class="nb stat">
-          <div class="kick">Amaliy qism</div>
+          <div class="shd"><div class="sico g"><Icon n="flow" s={20} /></div><div class="kick">Amaliy qism</div></div>
           <b class="mono big">{fmt(res.practical.score)}<small>/25</small></b>
           <small class="mu">Dastur {res.actions.runs || 0} marta ishga tushirilgan{res.actions.checks ? `, ${res.actions.checks} marta tekshirilgan` : ""}</small>
           <div class="lvls">

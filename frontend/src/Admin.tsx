@@ -71,8 +71,13 @@ export function Admin() {
         </select>
         <button class="btn sm ghost" onClick={load} title="Yangilash"><Icon n="refresh" s={15} /></button>
         <span class="sp" />
-        <span class="mu">{fin.length} ta yakunlangan · o‘rtacha <b class="mono">{avg.toFixed(1)}</b></span>
         <button class="btn sm xl" disabled={busy} onClick={excel}><Icon n="download" s={15} /> {busy ? "Tayyorlanmoqda…" : "Excel’ga yuklash"}</button>
+      </div>
+      <div class="kpis">
+        <div class="kpi nb"><div class="sico b"><Icon n="user" s={20} /></div><div><b class="mono">{fin.length}</b><span>yakunlangan</span></div></div>
+        <div class="kpi nb"><div class="sico v"><Icon n="target" s={20} /></div><div><b class="mono">{avg.toFixed(1)}</b><span>o‘rtacha ball</span></div></div>
+        <div class="kpi nb"><div class="sico g"><Icon n="check" s={20} /></div><div><b class="mono">{fin.length ? Math.round((100 * fin.filter((r) => r.total >= 50).length) / fin.length) : 0}%</b><span>o‘tganlar</span></div></div>
+        <div class="kpi nb"><div class="sico r"><Icon n="shield" s={20} /></div><div><b class="mono">{fin.filter((r) => r.violations > 0).length}</b><span>oynadan chiqqan</span></div></div>
       </div>
       {msg && <p class="err pad">{msg}</p>}
       <div class="nb tblw">
