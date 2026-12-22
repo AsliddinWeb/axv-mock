@@ -1,8 +1,6 @@
 """AXV mock imtihon: FastAPI backend (API + tayyor frontendni ham beradi)."""
 from __future__ import annotations
 
-import csv
-import io
 import json
 import os
 import random
@@ -18,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from . import advice, practical
+from . import advice, auth, excel, practical
 from .bank import ORDER, Bank
 from .db import Attempt, Database, now
 from .flow import count_blocks, run_program
@@ -27,7 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./mock.db")
 QUESTIONS_PATH = os.getenv("QUESTIONS_PATH", str(ROOT / "data" / "questions.json"))
 STATIC_DIR = os.getenv("STATIC_DIR", str(ROOT / "static"))
-ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 EXAM_MINUTES = int(os.getenv("EXAM_MINUTES", "90"))
 GROUPS = [g.strip() for g in os.getenv(
     "GROUPS", "Toq 15:00 - 16:20,Toq 16:30-17:50,Juft 15:00 - 16:20,Juft 16:30-17:50").split(",") if g.strip()]
@@ -52,6 +49,11 @@ class ProgramIn(BaseModel):
     task: int
     program: list
     inputs: list[str] = []
+
+class LoginIn(BaseModel):
+    username: str = Field(max_length=64)
+    password: str = Field(max_length=128)
+
 
 class TokenIn(BaseModel):
     token: str
@@ -264,11 +266,31 @@ def create_app(db_url: str | None = None) -> FastAPI:
             raise HTTPException(409, "Test hali yakunlanmagan")
         return a.result
 
-    # ------------------------------------------------------------ o'qituvchi
-    def admin(x_admin_token: str | None = Header(default=None), token: str | None = None):
-        t = x_admin_token or token or ""
-        if not ADMIN_TOKEN or not secrets.compare_digest(t, ADMIN_TOKEN):
-            raise HTTPException(401, "Ruxsat yo‘q")
+    # ------------------------------------------------------------ o'qituvchi (login + parol)
+    def ip_of(request: Request) -> str:
+        return request.client.host if request.client else "?"
+
+    def admin(authorization: str | None = Header(default=None)):
+        tok = (authorization or "").removeprefix("Bearer ").strip()
+        if not auth.verify(tok):
+            raise HTTPException(401, "Qaytadan kiring")
+
+    @app.post("/api/admin/login")
+    async def admin_login(body: LoginIn, request: Request):
+        if not auth.enabled():
+            raise HTTPException(503, "O‘qituvchi paneli yoqilmagan (.env da ADMIN_PASSWORD yo‘q)")
+        ip = ip_of(request)
+        wait = auth.locked_for(ip)
+        if wait:
+            raise HTTPException(429, f"Juda ko‘p xato urinish. {wait // 60 + 1} daqiqadan keyin qayta urinib ko‘ring.")
+        if not auth.check(ip, body.username, body.password):
+            left = auth.MAX_FAILS - len(auth._fails.get(ip, []))
+            raise HTTPException(401, "Login yoki parol xato" + (f" (yana {left} ta urinish qoldi)" if left > 0 else ""))
+        return {"token": auth.issue(), "hours": auth.SESSION_HOURS}
+
+    @app.get("/api/admin/me", dependencies=[Depends(admin)])
+    async def admin_me():
+        return {"user": auth.ADMIN_USER}
 
     @app.get("/api/admin/attempts", dependencies=[Depends(admin)])
     async def admin_list(group: str | None = None, mode: str | None = None, limit: int = 500, s=Depends(session)):
@@ -283,19 +305,16 @@ def create_app(db_url: str | None = None) -> FastAPI:
                  "theory": r.theory_score, "practical": r.practical_score, "total": r.total,
                  "runs": (r.actions or {}).get("runs", 0), "checks": (r.actions or {}).get("checks", 0)} for r in rows]
 
-    @app.get("/api/admin/export.csv", dependencies=[Depends(admin)])
-    async def admin_csv(s=Depends(session)):
-        rows = (await s.execute(select(Attempt).where(Attempt.finished_at.is_not(None))
-                                .order_by(Attempt.grp, Attempt.full_name, Attempt.created_at))).scalars().all()
-        buf = io.StringIO()
-        w = csv.writer(buf, delimiter=";")
-        w.writerow(["Guruh", "Ism familiya", "Rejim", "Sana", "Nazariy (75)", "Amaliy (25)", "Jami (100)", "Baho"])
-        for r in rows:
-            w.writerow([r.grp, r.full_name, "Imtihon" if r.mode == "exam" else "Mashq",
-                        r.created_at.astimezone(timezone(timedelta(hours=5))).strftime("%d.%m.%Y %H:%M"),
-                        r.theory_score, r.practical_score, r.total, advice.grade5(r.total)])
-        return Response(("﻿" + buf.getvalue()).encode("utf-8"), media_type="text/csv",
-                        headers={"Content-Disposition": "attachment; filename=natijalar.csv"})
+    @app.get("/api/admin/export.xlsx", dependencies=[Depends(admin)])
+    async def admin_xlsx(mode: str | None = None, s=Depends(session)):
+        q = select(Attempt).where(Attempt.finished_at.is_not(None))
+        if mode:
+            q = q.where(Attempt.mode == mode)
+        rows = (await s.execute(q.order_by(Attempt.grp, Attempt.full_name, Attempt.created_at))).scalars().all()
+        data = excel.build(rows)
+        name = f"natijalar-{now().astimezone(timezone(timedelta(hours=5))).strftime('%Y-%m-%d')}.xlsx"
+        return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        headers={"Content-Disposition": f"attachment; filename={name}"})
 
     @app.get("/api/health")
     async def health():

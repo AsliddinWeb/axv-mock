@@ -3,7 +3,8 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-os.environ.setdefault("ADMIN_TOKEN", "t3st")
+os.environ["ADMIN_USER"] = "ustoz"
+os.environ["ADMIN_PASSWORD"] = "Parol-2026"
 import app.main as M  # noqa: E402
 from app import practical  # noqa: E402
 from app.flow import run_program  # noqa: E402
@@ -11,7 +12,7 @@ from app.flow import run_program  # noqa: E402
 
 @pytest.fixture
 def client(tmp_path):
-    M.ADMIN_TOKEN = "t3st"
+    M.auth._fails.clear()
     with TestClient(M.create_app(f"sqlite+aiosqlite:///{tmp_path}/t.db")) as c:
         yield c
 
@@ -83,7 +84,24 @@ def test_exam_flow_and_admin(client):
     res = client.post(f"/api/attempts/{aid}/finish", json={"token": tok}).json()
     assert res["practical"]["score"] == 25 and res["total"] >= 25
     assert client.get("/api/admin/attempts").status_code == 401
-    rows = client.get("/api/admin/attempts", headers={"X-Admin-Token": "t3st"}).json()
+    bad = client.post("/api/admin/login", json={"username": "ustoz", "password": "xato"})
+    assert bad.status_code == 401 and "4 ta" in bad.json()["detail"]
+    tok = client.post("/api/admin/login", json={"username": "Ustoz", "password": "Parol-2026"}).json()["token"]
+    h = {"Authorization": f"Bearer {tok}"}
+    assert client.get("/api/admin/attempts", headers={"Authorization": "Bearer " + tok[:-2] + "xx"}).status_code == 401
+    rows = client.get("/api/admin/attempts", headers=h).json()
     assert rows[0]["full_name"] == "Karimova Laylo"
-    csv = client.get("/api/admin/export.csv", params={"token": "t3st"})
-    assert "Karimova Laylo" in csv.content.decode("utf-8-sig")
+    x = client.get("/api/admin/export.xlsx", headers=h)
+    assert x.status_code == 200 and x.content[:2] == b"PK"
+    import io
+    from openpyxl import load_workbook
+    wb = load_workbook(io.BytesIO(x.content))
+    assert wb.sheetnames == ["Hammasi", "Boshqa"]
+    assert wb["Hammasi"]["B4"].value == "Karimova Laylo" and wb["Hammasi"]["H4"].value == res["total"]
+
+
+def test_login_lockout(client):
+    for _ in range(5):
+        assert client.post("/api/admin/login", json={"username": "ustoz", "password": "x"}).status_code == 401
+    r = client.post("/api/admin/login", json={"username": "ustoz", "password": "Parol-2026"})
+    assert r.status_code == 429  # to'g'ri parol ham 15 daqiqa qabul qilinmaydi

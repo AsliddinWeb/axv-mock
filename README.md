@@ -12,7 +12,7 @@
   - 3 ball: dastur turli qiymatlar bilan sinab ko‘riladi.
   - O‘quvchining harakatlari ham hisobga olinadi: necha marta ishga tushirgani va tekshirgani.
 - **Natija** — baho (2–5), ball bandiga qarab tavsiya (86+, 71–85, 56–70, 40–55, <40). Undan tashqari: zaif mavzular, nazariya va amaliy farqi, darajalar bo‘yicha tahlil, har bir xato savolning izohi.
-- **O‘qituvchi paneli**: `/#admin` — natijalar jadvali, guruh bo‘yicha filtr, Excel (CSV) yuklab olish.
+- **O‘qituvchi paneli**: `/#admin` — login va parol bilan kirish (5 ta xato urinishdan keyin 15 daqiqa blok, sessiya 12 soat). Natijalar jadvali, guruh bo‘yicha filtr, **Excel (.xlsx)**: umumiy varaq + har guruhga alohida varaq, ranglar va o‘rtacha ball.
 
 ## Tuzilishi
 ```
@@ -30,7 +30,7 @@ cd /home/projects
 git clone https://github.com/AsliddinWeb/axv-mock.git
 cd axv-mock
 cp .env.example .env
-nano .env                      # POSTGRES_PASSWORD va ADMIN_TOKEN ni o'zgartiring
+nano .env                      # POSTGRES_PASSWORD, ADMIN_USER, ADMIN_PASSWORD, SECRET_KEY
 ss -ltnp | grep :8099          # bo'sh bo'lishi kerak (band bo'lsa .env da WEB_PORT ni o'zgartiring)
 docker compose up -d --build
 curl -s localhost:8099/api/health    # {"ok":true}
@@ -49,7 +49,7 @@ Yangilash: `git pull && docker compose up -d --build`
 ## Lokal ishlab chiqish
 ```bash
 uv venv .venv && uv pip install -p .venv/bin/python -r backend/requirements.txt pytest httpx
-cd backend && ADMIN_TOKEN=dev ../.venv/bin/uvicorn app.main:create_app --factory --port 8011   # SQLite bilan
+cd backend && ADMIN_PASSWORD=dev ../.venv/bin/uvicorn app.main:create_app --factory --port 8011   # SQLite bilan
 cd frontend && npm install && npm run dev                                                        # http://localhost:5173
 cd backend && ../.venv/bin/python -m pytest -q tests
 ```

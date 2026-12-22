@@ -350,3 +350,6 @@ input.big{border:3px solid var(--ink);border-radius:12px;padding:12px 14px;font-
   .pb{display:block}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.btn.xl{background:#1d6f42;border-color:var(--ink)}
+.lockic{width:54px;height:54px;border:3px solid var(--ink);border-radius:14px;display:grid;place-items:center;background:var(--yl);box-shadow:3px 3px 0 var(--ink)}
+.lh{font-size:26px;font-weight:900;margin:4px 0 4px}
