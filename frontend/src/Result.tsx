@@ -37,6 +37,12 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
         </div>
       </section>
 
+      {res.actions.auto_finish && (
+        <div class="nb autof"><Icon n="alert" s={22} /><div><b>Test avtomatik topshirildi</b><span>Sabab: {res.actions.auto_finish}</span></div></div>
+      )}
+      {!res.actions.auto_finish && res.mode === "exam" && (res.actions.violations || 0) > 0 && (
+        <div class="nb autof y"><Icon n="shield" s={22} /><div><b>Oynadan chiqish: {res.actions.violations}/3</b><span>Haqiqiy imtihonda 3 tasida test avtomatik topshiriladi.</span></div></div>
+      )}
       <div class="rgrid">
         <div class="nb stat">
           <div class="kick">Nazariy qism</div>

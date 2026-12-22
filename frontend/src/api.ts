@@ -19,7 +19,7 @@ export interface Attempt {
   deadline: string | null; server_now: string; finished: boolean;
   questions: { q: string; o: string[]; level: string; topic: string }[];
   answers: (number | null)[]; feedback: (Feedback | null)[];
-  tasks: Task[]; programs: Block[][]; actions: Record<string, number>;
+  tasks: Task[]; programs: Block[][]; actions: { runs?: number; checks?: number; violations?: number; auto_finish?: string };
 }
 export interface RunResult {
   status: "done" | "need_input" | "error"; output: string[]; var?: string; vtype?: string;
@@ -38,7 +38,7 @@ export interface Result {
   band: { title: string; color: string; text: string };
   tips: { icon: string; title: string; text?: string; items?: string[] }[];
   review: { q: string; o: string[]; a: number; chosen: number | null; e: string; level: string; topic: string }[];
-  duration_s: number; actions: Record<string, number>;
+  duration_s: number; actions: { runs?: number; checks?: number; violations?: number; auto_finish?: string };
 }
 export interface Config { groups: string[]; exam_minutes: number; questions: number; tasks: number }
 

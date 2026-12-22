@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Attempt, Block, Config, Feedback, Result } from "./api";
 import { api, ApiError, LEVEL, saved } from "./api";
 import { Icon } from "./icons";
 import { Practical } from "./Practical";
 import { ResultView } from "./Result";
 import { Admin } from "./Admin";
+
+const LIMIT_S = 3;
+const MAX_VIOL = 3;
 
 type View = { v: "home" } | { v: "test"; at: Attempt } | { v: "result"; res: Result };
 
@@ -74,21 +77,46 @@ function Home({ onStart, toast }: { onStart: (a: Attempt) => void; toast: (m: st
       .catch(() => saved.clear());
   }, []);
 
-  const start = async (e: Event) => {
-    e.preventDefault();
+  const [rules, setRules] = useState(false);
+  const [agree, setAgree] = useState(false);
+  const start = async (e?: Event) => {
+    e?.preventDefault();
     if (!mode) return;
     if (!group) { toast("Guruhingizni tanlang"); return; }
+    if (name.trim().split(/\s+/).length < 2) { toast("Familiya va ismni to‘liq yozing (masalan: Aliyev Vali)"); return; }
+    if (mode === "exam" && !rules) { setAgree(false); setRules(true); return; }
     setBusy(true);
     try {
       const a = await api<Attempt>("/attempts", { mode, group, full_name: name });
       localStorage.setItem("axv-name", name.trim()); localStorage.setItem("axv-group", group);
       saved.set({ id: a.id, token: a.token!, mode });
       onStart(a);
-    } catch (err: any) { toast(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast(err.message); setRules(false); } finally { setBusy(false); }
   };
 
   return (
     <div class="home">
+      {rules && (
+        <div class="modal" onClick={() => !busy && setRules(false)}>
+          <div class="dlg nb rules" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div class="kick">Imtihon qoidalari</div>
+            <h3>Boshlashdan oldin o‘qing</h3>
+            <ul>
+              <li><Icon n="list" s={18} /><span><b>30 ta topshiriq, {cfg?.exam_minutes ?? 90} daqiqa:</b> 25 ta test savoli va 5 ta Flowgorithm amaliy topshirig‘i.</span></li>
+              <li><Icon n="alert" s={18} /><span><b>Boshqa oyna yoki dasturga o‘tmang.</b> 3 soniyadan uzoq chiqish buzilish sanaladi, <b>3 ta buzilishda test avtomatik topshiriladi</b>.</span></li>
+              <li><Icon n="x" s={18} /><span><b>Telefon ishlatish taqiqlanadi.</b> Tarjimon kengaytmalarini (Google Translate va h.k.) o‘chirib qo‘ying.</span></li>
+              <li><Icon n="clock" s={18} /><span><b>Vaqt to‘xtamaydi.</b> Kompyuter o‘chib qolsa, javoblar saqlanadi, qayta kirib davom ettirasiz, lekin vaqt ketaveradi.</span></li>
+              <li><Icon n="check" s={18} /><span>Javoblar avtomatik saqlanadi. Vaqt tugaganda test o‘zi topshiriladi.</span></li>
+            </ul>
+            <label class="agree"><input type="checkbox" checked={agree} onChange={(e) => setAgree((e.target as HTMLInputElement).checked)} />
+              <span>Qoidalar bilan tanishdim</span></label>
+            <div class="row">
+              <button class="btn ghost" disabled={busy} onClick={() => setRules(false)}>Ortga</button>
+              <button class="btn pk" disabled={!agree || busy} onClick={() => start()}>{busy ? "Boshlanmoqda…" : "Imtihonni boshlash"} <Icon n="arrowR" s={16} /></button>
+            </div>
+          </div>
+        </div>
+      )}
       <section class="hero">
         <div>
           <div class="kick">8-sinf · Informatika · yakuniy imtihon</div>
@@ -131,7 +159,7 @@ function Home({ onStart, toast }: { onStart: (a: Attempt) => void; toast: (m: st
           <ul>
             <li><Icon n="check" s={15} w={3} /> Haqiqiy imtihondek: {cfg?.exam_minutes ?? 90} daqiqa vaqt</li>
             <li><Icon n="check" s={15} w={3} /> To‘g‘ri-noto‘g‘ri oxirida ko‘rsatiladi</li>
-            <li><Icon n="check" s={15} w={3} /> Natija o‘qituvchiga ham boradi</li>
+            <li><Icon n="check" s={15} w={3} /> Boshqa oynaga o‘tish nazorat qilinadi</li>
             <li><Icon n="check" s={15} w={3} /> Bahoni (2–5) va tavsiyalarni olasiz</li>
           </ul>
         </button>
@@ -211,6 +239,38 @@ function Test({ at: init, onFinish, onLost, toast }: {
   const [busy, setBusy] = useState(false);
   const left = useClock(at);
   const practice = at.mode === "practice";
+  const [viol, setViol] = useState<number>(init.actions?.violations || 0);
+  const [warn, setWarn] = useState<{ n: number; sec: number } | null>(null);
+  const reportRef = useRef<(sec: number) => void>(() => {});
+  reportRef.current = async (sec: number) => {
+    try {
+      const r = await api<{ violations: number; max: number; finished: boolean; result: Result | null }>(
+        `/attempts/${at.id}/violation`, { token: at.token, seconds: sec });
+      setViol(r.violations);
+      if (r.finished && r.result) { onFinish(r.result); return; }
+      setWarn({ n: r.violations, sec });
+    } catch (e) { fail(e); }
+  };
+  useEffect(() => {
+    if (practice) return;
+    let since: number | null = null;
+    const away = () => { if (since === null) since = Date.now(); };
+    const back = () => {
+      if (since === null || document.visibilityState !== "visible" || !document.hasFocus()) return;
+      const sec = (Date.now() - since) / 1000;
+      since = null;
+      if (sec > LIMIT_S) reportRef.current(sec);
+    };
+    const vis = () => (document.visibilityState === "hidden" ? away() : back());
+    addEventListener("blur", away);
+    addEventListener("focus", back);
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      removeEventListener("blur", away);
+      removeEventListener("focus", back);
+      document.removeEventListener("visibilitychange", vis);
+    };
+  }, [at.id]);
 
   const fail = (e: any) => {
     if (e instanceof ApiError && e.status === 404) { toast("Test topilmadi"); onLost(); return; }
@@ -258,6 +318,11 @@ function Test({ at: init, onFinish, onLost, toast }: {
           )}
           <div class="prog"><i style={{ width: `${((done + pdone) / 30) * 100}%` }} /></div>
           <small class="mu">{done}/25 savol · {pdone}/5 amaliy{practice && done ? ` · ${right} to‘g‘ri` : ""}</small>
+          {!practice && (
+            <div class={"viol" + (viol ? " on" : "")} title="Boshqa oyna yoki dasturga 3 soniyadan ko‘p o‘tish">
+              <Icon n="shield" s={15} /> Oynadan chiqish: <b class="mono">{viol}/{MAX_VIOL}</b>
+            </div>
+          )}
         </div>
         <div class="kick">Nazariya</div>
         <div class="grid">
@@ -292,6 +357,19 @@ function Test({ at: init, onFinish, onLost, toast }: {
             : <button class="btn" onClick={next}>Keyingi <Icon n="arrowR" s={16} /></button>}
         </div>
       </section>
+
+      {warn && (
+        <div class="modal">
+          <div class="dlg nb warnd" role="alertdialog" aria-modal="true">
+            <div class="wico"><Icon n="alert" s={30} /></div>
+            <h3>Ogohlantirish: {warn.n}/{MAX_VIOL}</h3>
+            <p>Siz test oynasidan <b>{Math.round(warn.sec)} soniya</b> chiqib ketdingiz. Imtihonda boshqa oyna yoki dasturga
+              3 soniyadan uzoq o‘tish <b>buzilish</b> sanaladi.</p>
+            <p><b>{MAX_VIOL - warn.n === 1 ? "Yana bir marta" : `Yana ${MAX_VIOL - warn.n} marta`}</b> takrorlansa, imtihon avtomatik topshiriladi.</p>
+            <div class="row"><button class="btn" onClick={() => setWarn(null)}>Tushundim, davom etaman</button></div>
+          </div>
+        </div>
+      )}
 
       {confirm && (
         <div class="modal" onClick={() => setConfirm(false)}>

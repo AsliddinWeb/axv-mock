@@ -353,3 +353,16 @@ input.big{border:3px solid var(--ink);border-radius:12px;padding:12px 14px;font-
 .btn.xl{background:#1d6f42;border-color:var(--ink)}
 .lockic{width:54px;height:54px;border:3px solid var(--ink);border-radius:14px;display:grid;place-items:center;background:var(--yl);box-shadow:3px 3px 0 var(--ink)}
 .lh{font-size:26px;font-weight:900;margin:4px 0 4px}
+.viol{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border:2.5px solid var(--ink);border-radius:9px;padding:4px 8px;background:#fff}
+.viol.on{background:#ffd0e0}
+.warnd{max-width:460px;border-color:var(--rd)}
+.wico{width:54px;height:54px;border:3px solid var(--ink);border-radius:14px;display:grid;place-items:center;background:var(--pk);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.rules{max-width:560px}
+.rules ul{list-style:none;display:grid;gap:10px;margin:6px 0 4px}
+.rules li{display:flex;gap:10px;align-items:flex-start;font-weight:550;line-height:1.4}
+.rules li .ico{margin-top:2px;flex:none}
+.agree{display:flex;gap:10px;align-items:center;font-weight:800;border:2.5px dashed var(--ink);border-radius:11px;padding:10px 12px;cursor:pointer;background:var(--cream)}
+.agree input{width:20px;height:20px;accent-color:var(--ink)}
+.autof{display:flex;gap:12px;align-items:center;padding:12px 16px;margin-top:18px;background:#ffd0e0}
+.autof.y{background:#ffe58a}
+.autof b{display:block}.autof span{font-weight:600}

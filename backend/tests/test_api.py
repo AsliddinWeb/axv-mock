@@ -105,3 +105,20 @@ def test_login_lockout(client):
         assert client.post("/api/admin/login", json={"username": "ustoz", "password": "x"}).status_code == 401
     r = client.post("/api/admin/login", json={"username": "ustoz", "password": "Parol-2026"})
     assert r.status_code == 429  # to'g'ri parol ham 15 daqiqa qabul qilinmaydi
+
+
+def test_violations_auto_finish(client):
+    st = client.post("/api/attempts", json={"mode": "exam", "group": "Boshqa", "full_name": "Sinov Talaba"}).json()
+    aid, tok = st["id"], st["token"]
+    r1 = client.post(f"/api/attempts/{aid}/violation", json={"token": tok, "seconds": 4.2}).json()
+    assert r1["violations"] == 1 and not r1["finished"]
+    client.post(f"/api/attempts/{aid}/violation", json={"token": tok, "seconds": 5})
+    r3 = client.post(f"/api/attempts/{aid}/violation", json={"token": tok, "seconds": 9}).json()
+    assert r3["finished"] and r3["result"]["actions"]["violations"] == 3
+    assert "3 marta" in r3["result"]["actions"]["auto_finish"]
+    assert r3["result"]["tips"][0]["title"] == "Oynadan chiqish qayd etildi"
+    # yakunlangandan keyin javob qabul qilinmaydi
+    assert client.post(f"/api/attempts/{aid}/answer", json={"token": tok, "index": 0, "choice": 1}).status_code == 409
+    # mashq rejimida buzilish yo'q
+    pr = client.post("/api/attempts", json={"mode": "practice", "group": "Boshqa", "full_name": "Sinov Talaba"}).json()
+    assert client.post(f"/api/attempts/{pr['id']}/violation", json={"token": pr["token"], "seconds": 5}).status_code == 400

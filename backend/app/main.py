@@ -32,6 +32,7 @@ if "Boshqa" not in GROUPS:
     GROUPS.append("Boshqa")
 NAME_RE = re.compile(r"^[A-Za-zА-Яа-яЁёЎўҚқҒғҲҳ‘’ʻʼ'`\-]{2,}( [A-Za-zА-Яа-яЁёЎўҚқҒғҲҳ‘’ʻʼ'`\-]{2,}){1,3}$")
 GRACE = timedelta(seconds=30)
+MAX_VIOLATIONS = 3
 
 
 class StartIn(BaseModel):
@@ -53,6 +54,11 @@ class ProgramIn(BaseModel):
 class LoginIn(BaseModel):
     username: str = Field(max_length=64)
     password: str = Field(max_length=128)
+
+
+class ViolationIn(BaseModel):
+    token: str
+    seconds: float = Field(ge=0)
 
 
 class TokenIn(BaseModel):
@@ -248,16 +254,45 @@ def create_app(db_url: str | None = None) -> FastAPI:
             "actions": a.actions or {},
         }
 
+    def close(a: Attempt, reason: str | None = None):
+        if a.finished_at:
+            return
+        if reason:
+            act = dict(a.actions or {})
+            act["auto_finish"] = reason
+            a.actions = act
+        a.finished_at = now()
+        res = compute(a)
+        a.result, a.total = res, res["total"]
+        a.theory_score, a.practical_score = res["theory"]["score"], res["practical"]["score"]
+
     @app.post("/api/attempts/{aid}/finish")
     async def finish(aid: str, body: TokenIn, s=Depends(session)):
         a = await load(s, aid, body.token)
         if not a.finished_at:
-            a.finished_at = now()
-            res = compute(a)
-            a.result, a.total = res, res["total"]
-            a.theory_score, a.practical_score = res["theory"]["score"], res["practical"]["score"]
+            close(a, "Vaqt tugadi" if overdue(a) else None)
             await s.commit()
         return a.result
+
+    @app.post("/api/attempts/{aid}/violation")
+    async def violation(aid: str, body: ViolationIn, s=Depends(session)):
+        """Imtihon rejimi: boshqa oyna/dasturga 3 soniyadan ko'p o'tish — buzilish; 3 tasida test topshiriladi."""
+        a = await load(s, aid, body.token)
+        if a.mode != "exam":
+            raise HTTPException(400, "Faqat imtihon rejimida")
+        if a.finished_at:
+            return {"violations": (a.actions or {}).get("violations", 0), "finished": True, "result": a.result}
+        act = dict(a.actions or {})
+        act["violations"] = act.get("violations", 0) + 1
+        log = list(act.get("violation_log", []))[-20:]
+        log.append({"at": now().isoformat(), "seconds": round(min(body.seconds, 36000), 1)})
+        act["violation_log"] = log
+        a.actions = act
+        done = act["violations"] >= MAX_VIOLATIONS
+        if done:
+            close(a, f"{MAX_VIOLATIONS} marta boshqa oynaga o‘tildi")
+        await s.commit()
+        return {"violations": act["violations"], "max": MAX_VIOLATIONS, "finished": done, "result": a.result if done else None}
 
     @app.get("/api/attempts/{aid}/result")
     async def result(aid: str, token: str, s=Depends(session)):
@@ -303,7 +338,9 @@ def create_app(db_url: str | None = None) -> FastAPI:
         return [{"id": r.id, "full_name": r.full_name, "group": r.grp, "mode": r.mode,
                  "created_at": r.created_at.isoformat(), "finished": r.finished_at is not None,
                  "theory": r.theory_score, "practical": r.practical_score, "total": r.total,
-                 "runs": (r.actions or {}).get("runs", 0), "checks": (r.actions or {}).get("checks", 0)} for r in rows]
+                 "runs": (r.actions or {}).get("runs", 0), "checks": (r.actions or {}).get("checks", 0),
+                 "violations": (r.actions or {}).get("violations", 0),
+                 "auto_finish": (r.actions or {}).get("auto_finish")} for r in rows]
 
     @app.get("/api/admin/export.xlsx", dependencies=[Depends(admin)])
     async def admin_xlsx(mode: str | None = None, s=Depends(session)):

@@ -4,7 +4,7 @@
 
 ## Imkoniyatlar
 - **Mashq rejimi** — har javobdan keyin to‘g‘ri/xato va izoh darhol chiqadi; amaliyda «Tekshirish» tugmasi ball va xatolarni ko‘rsatadi; vaqt cheklanmagan.
-- **Imtihon rejimi** — 90 daqiqa taymer, natija faqat oxirida; o‘qituvchi panelida ko‘rinadi.
+- **Imtihon rejimi** — nizomdagidek: boshlashdan oldin qoidalar oynasi; 90 daqiqa, vaqt to‘xtamaydi (kompyuter o‘chsa javoblar saqlanadi); boshqa oyna/dasturga 3 soniyadan ko‘p o‘tish — buzilish, 3 tasida test avtomatik topshiriladi; natija oxirida, o‘qituvchi panelida va Excel’da buzilishlar soni ko‘rinadi.
 - Ikkala rejimda guruh va ism-familiya so‘raladi.
 - **Amaliy qism** — brauzerdagi Flowgorithm uslubidagi blok-sxema muharriri (Declare, Input, Output, Assign, If, For, While). Dastur serverda haqiqatan ishga tushiriladi.
 - **Amaliyni baholash** (har topshiriq 5 ball):

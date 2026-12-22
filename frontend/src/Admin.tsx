@@ -4,6 +4,7 @@ import { Icon } from "./icons";
 interface Row {
   id: string; full_name: string; group: string; mode: string; created_at: string; finished: boolean;
   theory: number; practical: number; total: number; runs: number; checks: number;
+  violations: number; auto_finish: string | null;
 }
 const KEY = "axv-admin-session";
 
@@ -76,7 +77,7 @@ export function Admin() {
       {msg && <p class="err pad">{msg}</p>}
       <div class="nb tblw">
         <table class="tbl">
-          <thead><tr><th>Sana</th><th>Ism familiya</th><th>Guruh</th><th>Rejim</th><th>Nazariy</th><th>Amaliy</th><th>Jami</th><th>Ishga tush.</th></tr></thead>
+          <thead><tr><th>Sana</th><th>Ism familiya</th><th>Guruh</th><th>Rejim</th><th>Nazariy</th><th>Amaliy</th><th>Jami</th><th>Ishga tush.</th><th>Oynadan chiqish</th></tr></thead>
           <tbody>
             {(rows || []).map((r) => (
               <tr class={r.finished ? "" : "dim"}>
@@ -87,6 +88,7 @@ export function Admin() {
                 <td class="mono">{r.finished ? r.practical : "—"}</td>
                 <td class="mono"><b class={r.finished ? (r.total >= 60 ? "g" : "r") : ""}>{r.finished ? r.total : "jarayonda"}</b></td>
                 <td class="mono">{r.runs}</td>
+                <td class="mono" title={r.auto_finish || ""}><span class={r.violations ? "r" : ""}>{r.mode === "exam" ? `${r.violations}/3` : "—"}</span>{r.auto_finish ? " · avto" : ""}</td>
               </tr>
             ))}
           </tbody>

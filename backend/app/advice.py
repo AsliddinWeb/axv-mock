@@ -75,6 +75,12 @@ def build(theory: list[dict], practical: list[dict], actions: dict) -> list[dict
     if miss:
         tips.append({"icon": "flow", "title": "Amaliy topshiriqlarda yetishmagan",
                      "items": [m for m, _ in miss.most_common(4)]})
+    v = actions.get("violations", 0)
+    if v:
+        tips.insert(0, {"icon": "alert", "title": "Oynadan chiqish qayd etildi",
+                        "text": f"Imtihon vaqtida {v} marta boshqa oyna yoki dasturga o‘tildi. Haqiqiy imtihonda 3 soniyadan uzoq "
+                                "chiqish buzilish sanaladi, 3 ta buzilishda imtihon avtomatik topshiriladi va qolgan savollar "
+                                "javobsiz qoladi. Imtihon paytida faqat test oynasida ishlang."})
     runs = actions.get("runs", 0)
     if practical and runs == 0 and pr_pct < 100:
         tips.append({"icon": "play", "title": "Dasturni ishga tushirib ko‘ring",

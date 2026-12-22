@@ -14,8 +14,8 @@ from .advice import grade5
 
 TZ = timezone(timedelta(hours=5))
 HEAD = ["№", "Ism familiya", "Guruh", "Rejim", "Sana", "Nazariy (75)", "Amaliy (25)", "Jami (100)", "Baho",
-        "Natija", "Sarflangan vaqt (daq.)", "Ishga tushirgan"]
-WIDTH = [5, 28, 20, 10, 17, 13, 12, 12, 7, 10, 13, 13]
+        "Natija", "Sarflangan vaqt (daq.)", "Ishga tushirgan", "Oynadan chiqish", "Izoh"]
+WIDTH = [5, 28, 20, 10, 17, 13, 12, 12, 7, 10, 13, 13, 12, 30]
 INK = "1C1B2E"
 THIN = Side(style="thin", color="C9C2B2")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
@@ -52,7 +52,8 @@ def _fill(ws, rows, title: str):
         ws.append([i, r.full_name, r.grp, "Imtihon" if r.mode == "exam" else "Mashq",
                    created.astimezone(TZ).replace(tzinfo=None), r.theory_score, r.practical_score, r.total,
                    grade5(r.total), "O‘tdi" if r.total >= 60 else "O‘tmadi",
-                   round((fin - created).total_seconds() / 60), (r.actions or {}).get("runs", 0)])
+                   round((fin - created).total_seconds() / 60), (r.actions or {}).get("runs", 0),
+                   (r.actions or {}).get("violations", 0), (r.actions or {}).get("auto_finish") or ""])
         row = ws.max_row
         for c in range(1, len(HEAD) + 1):
             ws.cell(row=row, column=c).border = BORDER
