@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, Float, Index, Integer, String, func
+from sqlalchemy import JSON, DateTime, Float, Index, Integer, String, func, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -47,6 +47,9 @@ class Database:
 
     async def create(self):
         async with self.engine.begin() as conn:
+            if conn.dialect.name == "postgresql":
+                # bir nechta worker bir vaqtda jadval yaratmasin
+                await conn.execute(text("SELECT pg_advisory_xact_lock(724211)"))
             await conn.run_sync(Base.metadata.create_all)
 
     async def close(self):
