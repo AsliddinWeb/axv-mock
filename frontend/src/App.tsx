@@ -29,7 +29,7 @@ export function App() {
     <>
       <header class="top">
         <a class="logo" href="/" onClick={(e) => { if (view.v === "test") { e.preventDefault(); } }}>
-          <span class="lg">AXV</span><span class="lt">Imtihon <em>mashqi</em></span>
+          <span class="lg">AXV</span><span class="lt">Imtihon mashqi</span>
         </a>
         {view.v === "test" && <Badge at={view.at} />}
       </header>
@@ -124,9 +124,9 @@ function Home({ onStart, toast }: { onStart: (a: Attempt) => void; toast: (m: st
           <p class="sub">Haqiqiy imtihon tuzilishi: 25 ta nazariy savol va Flowgorithm’da 5 ta amaliy topshiriq. Natijaga qarab
             nimani takrorlash kerakligini aytib beramiz.</p>
           <div class="facts">
-            <div class="fact nb"><b class="mono">25 × 3</b><span>nazariy savol</span></div>
-            <div class="fact nb"><b class="mono">5 × 5</b><span>amaliy topshiriq</span></div>
-            <div class="fact nb yl"><b class="mono">60</b><span>o‘tish bali / 100</span></div>
+            <div class="fact"><b class="mono">25 × 3</b><span>nazariy savol</span></div>
+            <div class="fact"><b class="mono">5 × 5</b><span>amaliy topshiriq</span></div>
+            <div class="fact yl"><b class="mono">{cfg?.pass_mark ?? 50}</b><span>o‘tish bali / 100</span></div>
           </div>
         </div>
         <div class="art" aria-hidden="true"><HeroArt /></div>
@@ -141,7 +141,7 @@ function Home({ onStart, toast }: { onStart: (a: Attempt) => void; toast: (m: st
         </div>
       )}
 
-      <h2 class="mh">Rejimni <em>tanlang</em></h2>
+      <h2 class="mh">Rejimni tanlang</h2>
       <div class="modes">
         <button class={"modec nb mint" + (mode === "practice" ? " on" : "")} onClick={() => setMode("practice")} aria-pressed={mode === "practice"}>
           <div class="mi"><Icon n="eye" s={30} /></div>
@@ -190,24 +190,24 @@ function Home({ onStart, toast }: { onStart: (a: Attempt) => void; toast: (m: st
 function HeroArt() {
   return (
     <svg viewBox="0 0 300 300" width="100%">
-      <rect x="95" y="14" width="110" height="34" rx="17" fill="#e6e0f5" stroke="#1c1b2e" stroke-width="3" />
-      <text x="150" y="37" text-anchor="middle" font-weight="900" font-size="15" fill="#1c1b2e">Main</text>
-      <path d="M150 48v18" stroke="#1c1b2e" stroke-width="3" />
-      <path d="M88 66h138l-14 34H74z" fill="#c4e2ff" stroke="#1c1b2e" stroke-width="3" />
-      <text x="150" y="89" text-anchor="middle" font-weight="800" font-size="14" font-family="ui-monospace,Menlo" fill="#1c1b2e">Input n</text>
-      <path d="M150 100v16" stroke="#1c1b2e" stroke-width="3" />
-      <path d="M150 116l62 30-62 30-62-30z" fill="#ffd8b8" stroke="#1c1b2e" stroke-width="3" />
-      <text x="150" y="151" text-anchor="middle" font-weight="800" font-size="13" font-family="ui-monospace,Menlo" fill="#1c1b2e">n % 2 == 0</text>
-      <path d="M88 146H46v46M212 146h42v46" stroke="#1c1b2e" stroke-width="3" fill="none" />
-      <text x="62" y="138" font-weight="900" font-size="12" fill="#0d8a4a">True</text>
-      <text x="216" y="138" font-weight="900" font-size="12" fill="#e5383b">False</text>
-      <path d="M14 192h74l-10 30H4z" fill="#c9f0c9" stroke="#1c1b2e" stroke-width="3" />
-      <text x="46" y="212" text-anchor="middle" font-weight="800" font-size="13" fill="#1c1b2e">"Juft"</text>
-      <path d="M222 192h74l-10 30h-74z" fill="#c9f0c9" stroke="#1c1b2e" stroke-width="3" />
-      <text x="254" y="212" text-anchor="middle" font-weight="800" font-size="13" fill="#1c1b2e">"Toq"</text>
-      <path d="M46 222v26h208v-26M150 248v12" stroke="#1c1b2e" stroke-width="3" fill="none" />
-      <rect x="95" y="260" width="110" height="32" rx="16" fill="#e6e0f5" stroke="#1c1b2e" stroke-width="3" />
-      <text x="150" y="281" text-anchor="middle" font-weight="900" font-size="15" fill="#1c1b2e">End</text>
+      <rect x="95" y="14" width="110" height="34" rx="17" fill="#ede9fe" stroke="#475569" stroke-width="1.6" />
+      <text x="150" y="37" text-anchor="middle" font-weight="900" font-size="15" fill="#0f172a">Main</text>
+      <path d="M150 48v18" stroke="#475569" stroke-width="1.6" />
+      <path d="M88 66h138l-14 34H74z" fill="#dbeafe" stroke="#475569" stroke-width="1.6" />
+      <text x="150" y="89" text-anchor="middle" font-weight="800" font-size="14" font-family="ui-monospace,Menlo" fill="#0f172a">Input n</text>
+      <path d="M150 100v16" stroke="#475569" stroke-width="1.6" />
+      <path d="M150 116l62 30-62 30-62-30z" fill="#ffedd5" stroke="#475569" stroke-width="1.6" />
+      <text x="150" y="151" text-anchor="middle" font-weight="800" font-size="13" font-family="ui-monospace,Menlo" fill="#0f172a">n % 2 == 0</text>
+      <path d="M88 146H46v46M212 146h42v46" stroke="#475569" stroke-width="1.6" fill="none" />
+      <text x="62" y="138" font-weight="900" font-size="12" fill="#059669">True</text>
+      <text x="216" y="138" font-weight="900" font-size="12" fill="#dc2626">False</text>
+      <path d="M14 192h74l-10 30H4z" fill="#dcfce7" stroke="#475569" stroke-width="1.6" />
+      <text x="46" y="212" text-anchor="middle" font-weight="800" font-size="13" fill="#0f172a">"Juft"</text>
+      <path d="M222 192h74l-10 30h-74z" fill="#dcfce7" stroke="#475569" stroke-width="1.6" />
+      <text x="254" y="212" text-anchor="middle" font-weight="800" font-size="13" fill="#0f172a">"Toq"</text>
+      <path d="M46 222v26h208v-26M150 248v12" stroke="#475569" stroke-width="1.6" fill="none" />
+      <rect x="95" y="260" width="110" height="32" rx="16" fill="#ede9fe" stroke="#475569" stroke-width="1.6" />
+      <text x="150" y="281" text-anchor="middle" font-weight="900" font-size="15" fill="#0f172a">End</text>
     </svg>
   );
 }

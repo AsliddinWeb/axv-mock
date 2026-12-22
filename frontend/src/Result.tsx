@@ -4,7 +4,7 @@ import { LEVEL } from "./api";
 import { Icon } from "./icons";
 import { GradeView } from "./Practical";
 
-const COLORS: Record<string, string> = { mint: "#c9f5dc", blue: "#cfe0ff", yellow: "#ffe58a", pink: "#ffd0e0" };
+const COLORS: Record<string, string> = { mint: "#059669", blue: "#4f46e5", yellow: "#d97706", pink: "#dc2626" };
 
 export function ResultView({ res, onHome }: { res: Result; onHome: () => void }) {
   const [filter, setFilter] = useState<"wrong" | "all">("wrong");
@@ -18,10 +18,9 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
       <section class="rhero nb" style={{ "--bc": COLORS[res.band.color] || COLORS.yellow }}>
         <div class="dial">
           <svg viewBox="0 0 180 180" width="180" height="180" aria-hidden="true">
-            <circle cx="90" cy="90" r={R} fill="#fff" stroke="#1c1b2e" stroke-width="3" />
-            <circle cx="90" cy="90" r={R} fill="none" stroke="#efe3cf" stroke-width="18" />
-            <circle cx="90" cy="90" r={R} fill="none" stroke={res.passed ? "#2dbd6e" : "#ff4d8d"} stroke-width="18"
-              stroke-dasharray={`${(C * res.total) / 100} ${C}`} transform="rotate(-90 90 90)" stroke-linecap="butt" />
+                        <circle cx="90" cy="90" r={R} fill="none" stroke="#e3e8ef" stroke-width="14" />
+            <circle cx="90" cy="90" r={R} fill="none" stroke={COLORS[res.band.color] || COLORS.yellow} stroke-width="14"
+              stroke-dasharray={`${(C * res.total) / 100} ${C}`} transform="rotate(-90 90 90)" stroke-linecap="round" />
           </svg>
           <div class="dv"><b class="mono">{fmt(res.total)}</b><span>/ 100</span></div>
         </div>
@@ -29,10 +28,10 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
           <div class="kick">{res.mode === "exam" ? "Imtihon rejimi" : "Mashq rejimi"} · {res.group} · {mins} daqiqa</div>
           <h1>{res.full_name}</h1>
           <div class="pills">
-            <span class={"pill " + (res.passed ? "g" : "r")}>{res.passed ? "O‘tdi" : "O‘tmadi"} (o‘tish bali 60)</span>
+            <span class={"pill " + (res.passed ? "g" : "r")}>{res.passed ? "O‘tdi" : "O‘tmadi"} (o‘tish bali {res.pass_mark ?? 50})</span>
             <span class="pill">Baho: <b class="mono">{res.grade}</b></span>
           </div>
-          <h2 class="band"><em>{res.band.title}</em></h2>
+          <h2 class="band">{res.band.title}</h2>
           <p>{res.band.text}</p>
         </div>
       </section>
@@ -75,7 +74,7 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
       </div>
 
       {res.tips.length > 0 && (<>
-        <h2 class="mh">Sizga <em>tavsiyalar</em></h2>
+        <h2 class="mh">Sizga tavsiyalar</h2>
         <div class="tips">
           {res.tips.map((t) => (
             <div class="tip nb">
@@ -90,7 +89,7 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
         </div>
       </>)}
 
-      <h2 class="mh">Amaliy <em>tahlil</em></h2>
+      <h2 class="mh">Amaliy tahlil</h2>
       <div class="pitems">
         {res.practical.items.map((p, i) => (
           <div class="pitem nb">
@@ -111,7 +110,7 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
       </div>
 
       <div class="revhead">
-        <h2 class="mh">Savollar <em>tahlili</em></h2>
+        <h2 class="mh">Savollar tahlili</h2>
         <div class="seg">
           <button class={filter === "wrong" ? "on" : ""} onClick={() => setFilter("wrong")}>Xatolar ({res.review.filter((r) => r.chosen !== r.a).length})</button>
           <button class={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>Hammasi (25)</button>

@@ -56,7 +56,7 @@ export function Admin() {
   return (
     <div class="admin">
       <header class="top">
-        <a class="logo" href="/"><span class="lg">AXV</span><span class="lt">O‘qituvchi <em>paneli</em></span></a>
+        <a class="logo" href="/"><span class="lg">AXV</span><span class="lt">O‘qituvchi paneli</span></a>
         <button class="btn sm ghost" style={{ marginLeft: "auto" }} onClick={logout}>Chiqish</button>
       </header>
       <div class="abar">
@@ -86,7 +86,7 @@ export function Admin() {
                 <td>{r.mode === "exam" ? "Imtihon" : "Mashq"}</td>
                 <td class="mono">{r.finished ? r.theory : "—"}</td>
                 <td class="mono">{r.finished ? r.practical : "—"}</td>
-                <td class="mono"><b class={r.finished ? (r.total >= 60 ? "g" : "r") : ""}>{r.finished ? r.total : "jarayonda"}</b></td>
+                <td class="mono"><b class={r.finished ? (r.total >= 50 ? "g" : "r") : ""}>{r.finished ? r.total : "jarayonda"}</b></td>
                 <td class="mono">{r.runs}</td>
                 <td class="mono" title={r.auto_finish || ""}><span class={r.violations ? "r" : ""}>{r.mode === "exam" ? `${r.violations}/3` : "—"}</span>{r.auto_finish ? " · avto" : ""}</td>
               </tr>
@@ -119,7 +119,7 @@ function Login({ onIn, note }: { onIn: (t: string) => void; note: string }) {
   };
   return (
     <div class="admin">
-      <header class="top"><a class="logo" href="/"><span class="lg">AXV</span><span class="lt">O‘qituvchi <em>paneli</em></span></a></header>
+      <header class="top"><a class="logo" href="/"><span class="lg">AXV</span><span class="lt">O‘qituvchi paneli</span></a></header>
       <form class="nb startf narrow" onSubmit={submit}>
         <div class="lockic"><Icon n="shield" s={28} /></div>
         <h3 class="lh">Kirish</h3>

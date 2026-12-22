@@ -131,7 +131,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
     @app.get("/api/config")
     async def config():
         return {"groups": GROUPS, "exam_minutes": EXAM_MINUTES, "theory": 25, "practical": 5,
-                "questions": len(bank.questions), "tasks": len(practical.TASKS)}
+                "questions": len(bank.questions), "tasks": len(practical.TASKS), "pass_mark": advice.PASS}
 
     @app.post("/api/attempts")
     async def start(body: StartIn, request: Request, s=Depends(session)):
@@ -245,7 +245,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
         fin = fin if fin.tzinfo else fin.replace(tzinfo=timezone.utc)
         return {
             "mode": a.mode, "full_name": a.full_name, "group": a.grp, "total": total, "max": 100, "pct": total,
-            "grade": advice.grade5(total), "passed": total >= 60,
+            "grade": advice.grade5(total), "passed": total >= advice.PASS, "pass_mark": advice.PASS,
             "theory": {"score": th_ok * 3, "max": 75, "correct": th_ok, "count": len(theory)},
             "practical": {"score": pr, "max": 25, "items": items},
             "levels": {k: lv[k] for k in ORDER if k in lv},

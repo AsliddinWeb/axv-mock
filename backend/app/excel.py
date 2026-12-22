@@ -10,7 +10,7 @@ from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from .advice import grade5
+from .advice import PASS, grade5
 
 TZ = timezone(timedelta(hours=5))
 HEAD = ["№", "Ism familiya", "Guruh", "Rejim", "Sana", "Nazariy (75)", "Amaliy (25)", "Jami (100)", "Baho",
@@ -51,7 +51,7 @@ def _fill(ws, rows, title: str):
         fin = r.finished_at if r.finished_at.tzinfo else r.finished_at.replace(tzinfo=timezone.utc)
         ws.append([i, r.full_name, r.grp, "Imtihon" if r.mode == "exam" else "Mashq",
                    created.astimezone(TZ).replace(tzinfo=None), r.theory_score, r.practical_score, r.total,
-                   grade5(r.total), "O‘tdi" if r.total >= 60 else "O‘tmadi",
+                   grade5(r.total), "O‘tdi" if r.total >= PASS else "O‘tmadi",
                    round((fin - created).total_seconds() / 60), (r.actions or {}).get("runs", 0),
                    (r.actions or {}).get("violations", 0), (r.actions or {}).get("auto_finish") or ""])
         row = ws.max_row
@@ -66,8 +66,8 @@ def _fill(ws, rows, title: str):
     if rows:
         rng = f"H4:H{last}"
         ws.conditional_formatting.add(rng, CellIsRule(operator="greaterThanOrEqual", formula=["71"], fill=GREEN))
-        ws.conditional_formatting.add(rng, CellIsRule(operator="between", formula=["60", "70.99"], fill=YELLOW))
-        ws.conditional_formatting.add(rng, CellIsRule(operator="lessThan", formula=["60"], fill=PINK))
+        ws.conditional_formatting.add(rng, CellIsRule(operator="between", formula=[str(PASS), "70.99"], fill=YELLOW))
+        ws.conditional_formatting.add(rng, CellIsRule(operator="lessThan", formula=[str(PASS)], fill=PINK))
         ws.append([])
         ws.append(["", "O‘rtacha", "", "", "", f"=ROUND(AVERAGE(F4:F{last}),1)", f"=ROUND(AVERAGE(G4:G{last}),1)",
                    f"=ROUND(AVERAGE(H4:H{last}),1)"])

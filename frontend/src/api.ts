@@ -31,7 +31,7 @@ export interface Grade {
   tests: { in: string[]; expected: string[]; got: string[]; ok: boolean; why: string }[];
 }
 export interface Result {
-  mode: string; full_name: string; group: string; total: number; max: number; grade: number; passed: boolean;
+  mode: string; full_name: string; group: string; total: number; max: number; grade: number; passed: boolean; pass_mark?: number;
   theory: { score: number; max: number; correct: number; count: number };
   practical: { score: number; max: number; items: (Grade & { id: string; title: string; level: string; tip: string })[] };
   levels: Record<string, [number, number]>;
@@ -40,7 +40,7 @@ export interface Result {
   review: { q: string; o: string[]; a: number; chosen: number | null; e: string; level: string; topic: string }[];
   duration_s: number; actions: { runs?: number; checks?: number; violations?: number; auto_finish?: string };
 }
-export interface Config { groups: string[]; exam_minutes: number; questions: number; tasks: number }
+export interface Config { groups: string[]; exam_minutes: number; questions: number; tasks: number; pass_mark?: number }
 
 export class ApiError extends Error {
   constructor(msg: string, public status: number) { super(msg); }
