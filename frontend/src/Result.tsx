@@ -28,7 +28,7 @@ export function ResultView({ res, onHome }: { res: Result; onHome: () => void })
           <div class="kick">{res.mode === "exam" ? "Imtihon rejimi" : "Mashq rejimi"} · {res.group} · {mins} daqiqa</div>
           <h1>{res.full_name}</h1>
           <div class="pills">
-            <span class={"pill " + (res.passed ? "g" : "r")}>{res.passed ? "O‘tdi" : "O‘tmadi"} (o‘tish bali {res.pass_mark ?? 50})</span>
+            <span class={"pill " + (res.passed ? "g" : "r")}>{res.passed ? "O‘tdi" : "O‘tmadi"} (o‘tish bali {res.pass_mark ?? 60})</span>
             <span class="pill">Baho: <b class="mono">{res.grade}</b></span>
           </div>
           <h2 class="band">{res.band.title}</h2>

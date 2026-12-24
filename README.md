@@ -1,6 +1,6 @@
 # AXV · Imtihon mashqi (axv.neonsoft.uz)
 
-8-sinf Informatika yakuniy imtihoniga tayyorgarlik sayti: **25 ta nazariy savol (×3)** + **5 ta Flowgorithm amaliy topshirig‘i (×5)** = 100 ball, o‘tish bali 50.
+8-sinf Informatika yakuniy imtihoniga tayyorgarlik sayti: **25 ta nazariy savol (×3)** + **5 ta Flowgorithm amaliy topshirig‘i (×5)** = 100 ball, o‘tish bali 60.
 
 ## Imkoniyatlar
 - **Mashq rejimi** — har javobdan keyin to‘g‘ri/xato va izoh darhol chiqadi; amaliyda «Tekshirish» tugmasi ball va xatolarni ko‘rsatadi; vaqt cheklanmagan.
@@ -11,7 +11,7 @@
   - tuzilish — 2 ball: kerakli bloklar va amallar (%, AND, Real turi, sikl ichidagi Input va h.k.);
   - 3 ball: dastur turli qiymatlar bilan sinab ko‘riladi.
   - O‘quvchining harakatlari ham hisobga olinadi: necha marta ishga tushirgani va tekshirgani.
-- **Natija** — baho (2–5), ball bandiga qarab tavsiya (86+, 71–85, 56–70, 50–55, 35–49, <35). Undan tashqari: zaif mavzular, nazariya va amaliy farqi, darajalar bo‘yicha tahlil, har bir xato savolning izohi.
+- **Natija** — baho (2–5), ball bandiga qarab tavsiya (86+, 71–85, 60–70, 45–59, <45). Undan tashqari: zaif mavzular, nazariya va amaliy farqi, darajalar bo‘yicha tahlil, har bir xato savolning izohi.
 - **O‘qituvchi paneli**: `/#admin` — login va parol bilan kirish (5 ta xato urinishdan keyin 15 daqiqa blok, sessiya 12 soat). Natijalar jadvali, guruh bo‘yicha filtr, **Excel (.xlsx)**: umumiy varaq + har guruhga alohida varaq, ranglar va o‘rtacha ball.
 
 ## Tuzilishi

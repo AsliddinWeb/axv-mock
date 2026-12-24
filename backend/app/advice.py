@@ -3,23 +3,20 @@ from __future__ import annotations
 
 from collections import Counter
 
-PASS = 50  # o‘tish bali
+PASS = 60  # o‘tish bali (minimal)
 
 BANDS = [  # (dan, sarlavha, rang, matn)
     (86, "A’lo tayyorgarlik", "mint",
      "Imtihonga tayyorsiz. Endi tezlikni oshiring: Imtihon rejimini vaqtga qarab yana 1–2 marta ishlang va "
      "faqat O‘rta+ savollardagi xatolaringizni qayta ko‘rib chiqing."),
     (71, "Yaxshi, lekin bo‘shliqlar bor", "blue",
-     "O‘tish balidan (50) ishonchli o‘tdingiz, 5 bahoga oz qoldi. Pastdagi zaif mavzularni takrorlang va Mashq "
+     f"O‘tish balidan ({PASS}) ishonchli o‘tdingiz, 5 bahoga oz qoldi. Pastdagi zaif mavzularni takrorlang va Mashq "
      "rejimida har kuni 1 marta ishlang — xatoni joyida ko‘rish eng tez o‘rgatadi."),
-    (56, "O‘tdingiz, zaxira kam", "yellow",
-     "O‘tish balidan (50) o‘tdingiz, lekin zaxira katta emas. Avval Oson va O‘rta savollardagi xatolarni yoping, "
-     "keyin amaliy topshiriqlarni Flowgorithm’da qayta yig‘ing."),
-    (PASS, "Chegarada", "yellow",
-     "O‘tish balidan (50) zo‘rg‘a o‘tdingiz: bir-ikki xato bilan pastga tushish mumkin. Pastdagi zaif mavzularni "
-     "takrorlang va Mashq rejimida yana ishlang."),
-    (35, "Ko‘proq tayyorlanish kerak", "pink",
-     "Hozircha o‘tish balidan (50) past. Har kuni bitta haftaning mavzusini takrorlang (dars slaydlari va testlari "
+    (PASS, "O‘tdingiz, zaxira kam", "yellow",
+     f"O‘tish balidan ({PASS}) o‘tdingiz, lekin zaxira katta emas: bir-ikki xato bilan pastga tushish mumkin. "
+     "Avval Oson va O‘rta savollardagi xatolarni yoping, keyin amaliy topshiriqlarni Flowgorithm’da qayta yig‘ing."),
+    (45, "Ko‘proq tayyorlanish kerak", "pink",
+     f"Hozircha o‘tish balidan ({PASS}) past. Har kuni bitta haftaning mavzusini takrorlang (dars slaydlari va testlari "
      "axvhub.uz da), so‘ng Mashq rejimida ishlab, izohlarni o‘qing."),
     (0, "Boshidan takrorlash kerak", "pink",
      "Asosiy tushunchalarni qayta o‘rganish kerak. Oson savollardan boshlang: kompyuter qurilmalari, birliklar, "

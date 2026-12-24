@@ -76,7 +76,7 @@ export function Admin() {
       <div class="kpis">
         <div class="kpi nb"><div class="sico b"><Icon n="user" s={20} /></div><div><b class="mono">{fin.length}</b><span>yakunlangan</span></div></div>
         <div class="kpi nb"><div class="sico v"><Icon n="target" s={20} /></div><div><b class="mono">{avg.toFixed(1)}</b><span>o‘rtacha ball</span></div></div>
-        <div class="kpi nb"><div class="sico g"><Icon n="check" s={20} /></div><div><b class="mono">{fin.length ? Math.round((100 * fin.filter((r) => r.total >= 50).length) / fin.length) : 0}%</b><span>o‘tganlar</span></div></div>
+        <div class="kpi nb"><div class="sico g"><Icon n="check" s={20} /></div><div><b class="mono">{fin.length ? Math.round((100 * fin.filter((r) => r.total >= 60).length) / fin.length) : 0}%</b><span>o‘tganlar</span></div></div>
         <div class="kpi nb"><div class="sico r"><Icon n="shield" s={20} /></div><div><b class="mono">{fin.filter((r) => r.violations > 0).length}</b><span>oynadan chiqqan</span></div></div>
       </div>
       {msg && <p class="err pad">{msg}</p>}
@@ -91,7 +91,7 @@ export function Admin() {
                 <td>{r.mode === "exam" ? "Imtihon" : "Mashq"}</td>
                 <td class="mono">{r.finished ? r.theory : "—"}</td>
                 <td class="mono">{r.finished ? r.practical : "—"}</td>
-                <td class="mono"><b class={r.finished ? (r.total >= 50 ? "g" : "r") : ""}>{r.finished ? r.total : "jarayonda"}</b></td>
+                <td class="mono"><b class={r.finished ? (r.total >= 60 ? "g" : "r") : ""}>{r.finished ? r.total : "jarayonda"}</b></td>
                 <td class="mono">{r.runs}</td>
                 <td class="mono" title={r.auto_finish || ""}><span class={r.violations ? "r" : ""}>{r.mode === "exam" ? `${r.violations}/3` : "—"}</span>{r.auto_finish ? " · avto" : ""}</td>
               </tr>

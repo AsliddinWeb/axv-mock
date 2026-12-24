@@ -135,7 +135,7 @@ function Home({ onStart, toast }: { onStart: (a: Attempt) => void; toast: (m: st
             <div class="fact"><b class="mono">{cfg?.questions ?? 498}</b><span>savollar bazasi</span></div>
             <div class="fact"><b class="mono">25 + 5</b><span>savol + amaliy</span></div>
             <div class="fact"><b class="mono">{cfg?.exam_minutes ?? 90}</b><span>daqiqa</span></div>
-            <div class="fact yl"><b class="mono">{cfg?.pass_mark ?? 50}</b><span>o‘tish bali</span></div>
+            <div class="fact yl"><b class="mono">{cfg?.pass_mark ?? 60}</b><span>o‘tish bali</span></div>
           </div>
         </div>
         <div class="art" aria-hidden="true">
